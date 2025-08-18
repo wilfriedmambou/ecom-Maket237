@@ -50,7 +50,16 @@ export class ProductsService {
   }
 
   async create(dto: CreateProductDto, ownerId: number) {
-    const created = await this.products.save(this.products.create({ ...dto, ownerId }));
+    const created = await this.products.save(
+      this.products.create({
+        ownerId,
+        name: dto.name,
+        description: dto.description,
+        quantity: dto.quantity,
+        // store as string for decimal column
+        price: String(dto.price),
+      }),
+    );
     return this.toDto(created);
   }
 

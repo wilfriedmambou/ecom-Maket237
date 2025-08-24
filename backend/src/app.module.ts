@@ -20,19 +20,28 @@ import configuration from './config/configuration';
       ttl: 60000,
       limit: 100,
     }]),
-    TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: process.env.DB_HOST || 'localhost',
-      port: parseInt(process.env.DB_PORT || '5432'),
-      username: process.env.DB_USERNAME || 'postgres',
-      password: process.env.DB_PASSWORD || 'postgres',
-      database: process.env.DB_NAME || 'ecom_sass',
-      autoLoadEntities: true,
-      synchronize: true, // dev uniquement
-    }),
+    ...(process.env.SKIP_DB === '1' ? [
+      TypeOrmModule.forRoot({
+        type: 'sqlite',
+        database: ':memory:',
+        autoLoadEntities: true,
+        synchronize: false,
+      })
+    ] : [
+      TypeOrmModule.forRoot({
+        type: 'postgres',
+        host: process.env.DB_HOST || 'localhost',
+        port: parseInt(process.env.DB_PORT || '5432'),
+        username: process.env.DB_USERNAME || 'postgres',
+        password: process.env.DB_PASSWORD || 'postgres',
+        database: process.env.DB_NAME || 'ecom_sass',
+        autoLoadEntities: true,
+        synchronize: true, // dev uniquement
+      })
+    ]),
     AuthModule,
     ProductsModule,
-    ChatModule,
+    ...(process.env.SKIP_WS === '1' ? [] : [ChatModule]),
   ],
   controllers: [AppController],
   providers: [
